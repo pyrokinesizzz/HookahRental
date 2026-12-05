@@ -1,3 +1,4 @@
+//комм для ветки пр
 package ru.hookahrental;
 
 import ru.hookahrental.cli.ConsoleApp;
