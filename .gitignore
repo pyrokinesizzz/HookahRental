@@ -1,0 +1,17 @@
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+.idea/
+*.iml
+out/
+
+*.class
+*.log
+
+Thumbs.db
+Desktop.ini
+
+.DS_Store
