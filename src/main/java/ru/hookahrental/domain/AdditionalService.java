@@ -23,6 +23,23 @@ public class AdditionalService {
         this.price = price;
     }
 
+    public AdditionalService(UUID id, String name, String description, BigDecimal price) {
+        if (id == null) {
+            throw new IllegalArgumentException("ID cannot be null");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be empty");
+        }
+        if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.price = price;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -15,7 +15,6 @@ public class Order {
     private final List<AdditionalService> additionalServices;
     private final LocalDateTime startDate;
     private final LocalDateTime endDate;
-
     private OrderStatus status;
 
     public Order(
@@ -46,6 +45,44 @@ public class Order {
         this.startDate = startDate;
         this.endDate = endDate;
         this.status = OrderStatus.NEW;
+    }
+
+    public Order(
+            UUID id,
+            Customer customer,
+            Hookah hookah,
+            List<Tobacco> tobaccos,
+            Address address,
+            List<AdditionalService> additionalServices,
+            LocalDateTime startDate,
+            LocalDateTime endDate,
+            OrderStatus status
+    ) {
+        if (id == null) {
+            throw new IllegalArgumentException("ID cannot be null");
+        }
+        if (customer == null || hookah == null || address == null) {
+            throw new IllegalArgumentException("Customer, hookah and address are required");
+        }
+        if (tobaccos == null || additionalServices == null) {
+            throw new IllegalArgumentException("Lists cannot be null");
+        }
+        if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
+            throw new IllegalArgumentException("Invalid rental period");
+        }
+        if (status == null) {
+            throw new IllegalArgumentException("Status cannot be null");
+        }
+
+        this.id = id;
+        this.customer = customer;
+        this.hookah = hookah;
+        this.tobaccos = new ArrayList<>(tobaccos);
+        this.address = address;
+        this.additionalServices = new ArrayList<>(additionalServices);
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.status = status;
     }
 
     public UUID getId() {
@@ -97,7 +134,6 @@ public class Order {
         for (Tobacco tobacco : tobaccos) {
             total = total.add(tobacco.getPrice());
         }
-
         for (AdditionalService service : additionalServices) {
             total = total.add(service.getPrice());
         }
