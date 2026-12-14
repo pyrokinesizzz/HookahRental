@@ -20,6 +20,22 @@ public class Customer {
         this.phone = phone;
     }
 
+    public Customer(UUID id, String name, String phone) {
+        if (id == null) {
+            throw new IllegalArgumentException("ID cannot be null");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or empty");
+        }
+        if (phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("Phone cannot be null or empty");
+        }
+
+        this.id = id;
+        this.name = name;
+        this.phone = phone;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -1,12 +1,12 @@
-//комм для ветки пр
 package ru.hookahrental;
 
+import ru.hookahrental.repository.jdbc.DatabaseInitializer;
 import ru.hookahrental.cli.ConsoleApp;
-import ru.hookahrental.repository.memory.InMemoryAdditionalServiceRepository;
-import ru.hookahrental.repository.memory.InMemoryCustomerRepository;
-import ru.hookahrental.repository.memory.InMemoryHookahRepository;
-import ru.hookahrental.repository.memory.InMemoryOrderRepository;
-import ru.hookahrental.repository.memory.InMemoryTobaccoRepository;
+import ru.hookahrental.repository.jdbc.JdbcAdditionalServiceRepository;
+import ru.hookahrental.repository.jdbc.JdbcCustomerRepository;
+import ru.hookahrental.repository.jdbc.JdbcHookahRepository;
+import ru.hookahrental.repository.jdbc.JdbcOrderRepository;
+import ru.hookahrental.repository.jdbc.JdbcTobaccoRepository;
 import ru.hookahrental.service.CatalogService;
 import ru.hookahrental.service.CustomerService;
 import ru.hookahrental.service.OrderService;
@@ -17,26 +17,37 @@ public class Main {
 
         System.setProperty("file.encoding", "UTF-8");
 
-        InMemoryCustomerRepository customerRepository = new InMemoryCustomerRepository();
+        DatabaseInitializer.initialize();
 
-        InMemoryHookahRepository hookahRepository = new InMemoryHookahRepository();
+        JdbcCustomerRepository customerRepository =
+                new JdbcCustomerRepository();
 
-        InMemoryTobaccoRepository tobaccoRepository = new InMemoryTobaccoRepository();
+        JdbcHookahRepository hookahRepository =
+                new JdbcHookahRepository();
 
-        InMemoryAdditionalServiceRepository additionalServiceRepository = new InMemoryAdditionalServiceRepository();
+        JdbcTobaccoRepository tobaccoRepository =
+                new JdbcTobaccoRepository();
 
-        InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
+        JdbcAdditionalServiceRepository additionalServiceRepository =
+                new JdbcAdditionalServiceRepository();
 
-        CustomerService customerService = new CustomerService(customerRepository);
+        JdbcOrderRepository orderRepository =
+                new JdbcOrderRepository();
+
+        CustomerService customerService =
+                new CustomerService(customerRepository);
 
         CatalogService catalogService = new CatalogService(
-                        hookahRepository,
-                        tobaccoRepository,
-                        additionalServiceRepository);
+                hookahRepository,
+                tobaccoRepository,
+                additionalServiceRepository
+        );
 
-        OrderService orderService = new OrderService(orderRepository, hookahRepository);
+        OrderService orderService =
+                new OrderService(orderRepository, hookahRepository);
 
-        ConsoleApp consoleApp = new ConsoleApp(customerService, catalogService, orderService);
+        ConsoleApp consoleApp =
+                new ConsoleApp(customerService, catalogService, orderService);
 
         consoleApp.start();
     }
