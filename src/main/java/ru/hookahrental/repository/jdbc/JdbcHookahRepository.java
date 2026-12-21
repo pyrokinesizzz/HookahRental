@@ -14,7 +14,9 @@ public class JdbcHookahRepository implements HookahRepository {
     @Override
     public Hookah save(Hookah hookah) {
         String sql = """
-                INSERT INTO hookahs (id, name, description, rental_price, available)
+                INSERT INTO hookahs (
+                    id, name, description, rental_price, available
+                )
                 VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE
                 SET name = EXCLUDED.name,
@@ -34,6 +36,7 @@ public class JdbcHookahRepository implements HookahRepository {
 
             statement.executeUpdate();
             return hookah;
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка сохранения кальяна", e);
         }
@@ -53,6 +56,7 @@ public class JdbcHookahRepository implements HookahRepository {
                     return Optional.of(mapHookah(resultSet));
                 }
             }
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка поиска кальяна", e);
         }
@@ -67,7 +71,8 @@ public class JdbcHookahRepository implements HookahRepository {
 
     @Override
     public List<Hookah> findAvailable() {
-        return findByQuery("SELECT * FROM hookahs WHERE available = TRUE");
+        return findByQuery(
+                "SELECT * FROM hookahs WHERE available = TRUE");
     }
 
     private List<Hookah> findByQuery(String sql) {
@@ -80,11 +85,68 @@ public class JdbcHookahRepository implements HookahRepository {
             while (resultSet.next()) {
                 hookahs.add(mapHookah(resultSet));
             }
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка получения кальянов", e);
         }
 
         return hookahs;
+    }
+
+    @Override
+    public boolean reserve(UUID id) {
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return reserve(connection, id);
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Ошибка резервирования кальяна", e);
+        }
+    }
+
+    public boolean reserve(Connection connection, UUID id)
+            throws SQLException {
+
+        String sql = """
+                UPDATE hookahs
+                SET available = FALSE
+                WHERE id = ? AND available = TRUE
+                """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setObject(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    @Override
+    public void release(UUID id) {
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            release(connection, id);
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                    "Ошибка освобождения кальяна", e);
+        }
+    }
+
+    public boolean release(Connection connection, UUID id)
+            throws SQLException {
+
+        String sql = """
+                UPDATE hookahs
+                SET available = TRUE
+                WHERE id = ? AND available = FALSE
+                """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setObject(1, id);
+            return statement.executeUpdate() == 1;
+        }
     }
 
     @Override
@@ -96,6 +158,7 @@ public class JdbcHookahRepository implements HookahRepository {
 
             statement.setObject(1, id);
             statement.executeUpdate();
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка удаления кальяна", e);
         }

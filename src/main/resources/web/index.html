@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HookahRental — аренда кальянов</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+
+<header>
+    <a class="logo" href="#" onclick="showSection('home')">
+        <span>H</span> HookahRental
+    </a>
+
+    <nav id="guest-nav">
+        <button onclick="showSection('home')">Главная</button>
+        <button onclick="showSection('hookahs')">Кальяны</button>
+        <button onclick="showSection('tobaccos')">Табаки</button>
+        <button onclick="showSection('services')">Услуги</button>
+        <button onclick="showSection('auth')">Войти</button>
+    </nav>
+
+    <nav id="user-nav" hidden>
+        <button onclick="showSection('home')">Главная</button>
+        <button onclick="showSection('hookahs')">Кальяны</button>
+        <button onclick="showSection('tobaccos')">Табаки</button>
+        <button onclick="showSection('services')">Услуги</button>
+        <button onclick="showSection('orders')">Мои заказы</button>
+        <button onclick="showSection('create-order')">Оформить заказ</button>
+        <span id="user-label"></span>
+        <button class="secondary-button" onclick="logout()">Выйти</button>
+    </nav>
+
+    <nav id="admin-nav" hidden>
+        <button onclick="showSection('home')">Главная</button>
+        <button onclick="showSection('hookahs')">Кальяны</button>
+        <button onclick="showSection('tobaccos')">Табаки</button>
+        <button onclick="showSection('services')">Услуги</button>
+        <button onclick="showSection('customers')">Клиенты</button>
+        <button onclick="showSection('orders')">Все заказы</button>
+        <span id="user-label-admin"></span>
+        <button class="secondary-button" onclick="logout()">Выйти</button>
+    </nav>
+</header>
+
+<main>
+    <div id="message" role="status"></div>
+
+    <section id="home" class="section active">
+        <div class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">HOOKAH RENTAL SERVICE</p>
+                <h1>Атмосфера отдыха.<br>Не выходя из дома.</h1>
+                <p class="muted">
+                    Аренда кальянов, любимые вкусы табака
+                    и дополнительные услуги с доставкой.
+                </p>
+                <button onclick="showSection('hookahs')">
+                    Смотреть каталог
+                </button>
+            </div>
+        </div>
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">НАШ СЕРВИС</p>
+                <h2>Всё для идеального вечера</h2>
+            </div>
+        </div>
+
+        <div class="grid">
+            <article class="card feature-card">
+                <div class="feature-number">01</div>
+                <h3>Кальяны</h3>
+                <p class="muted">Оборудование для комфортного отдыха.</p>
+                <button onclick="showSection('hookahs')">Открыть каталог</button>
+            </article>
+
+            <article class="card feature-card">
+                <div class="feature-number">02</div>
+                <h3>Табаки</h3>
+                <p class="muted">Разнообразие вкусов на любой выбор.</p>
+                <button onclick="showSection('tobaccos')">Выбрать табак</button>
+            </article>
+
+            <article class="card feature-card">
+                <div class="feature-number">03</div>
+                <h3>Дополнительные услуги</h3>
+                <p class="muted">Всё необходимое для вашего удобства.</p>
+                <button onclick="showSection('services')">Подробнее</button>
+            </article>
+        </div>
+    </section>
+
+    <section id="auth" class="section">
+        <div class="auth-layout">
+            <div class="auth-description">
+                <p class="eyebrow">HOOKAH RENTAL</p>
+                <h2>Ваш отдых<br>начинается здесь.</h2>
+                <p class="muted">
+                    Войдите в личный кабинет или создайте аккаунт,
+                    чтобы оформлять и отслеживать заказы.
+                </p>
+            </div>
+
+            <div class="card auth-card">
+                <div class="auth-tabs">
+                    <button id="login-tab" class="tab active"
+                            onclick="switchAuth('login')">
+                        Вход
+                    </button>
+                    <button id="register-tab" class="tab"
+                            onclick="switchAuth('register')">
+                        Регистрация
+                    </button>
+                </div>
+
+                <form id="login-form">
+                    <h2>С возвращением</h2>
+
+                    <label for="login-username">Логин</label>
+                    <input id="login-username" required minlength="8"
+                           autocomplete="username" placeholder="Ваш логин">
+
+                    <label for="login-password">Пароль</label>
+                    <input id="login-password" type="password" required
+                           autocomplete="current-password"
+                           placeholder="Ваш пароль">
+
+                    <button type="submit">Войти в аккаунт</button>
+                </form>
+
+                <form id="register-form" hidden>
+                    <h2>Создать аккаунт</h2>
+
+                    <label for="register-name">Ваше имя</label>
+                    <input id="register-name" required placeholder="Иван Иванов">
+
+                    <label for="register-phone">Телефон</label>
+                    <input id="register-phone" type="tel" required
+                           placeholder="+7 900 000-00-00">
+
+                    <label for="register-username">Логин</label>
+                    <input id="register-username" required minlength="8"
+                           autocomplete="username" placeholder="Не менее 8 символов">
+
+                    <label for="register-password">Пароль</label>
+                    <input id="register-password" type="password" required
+                           minlength="8" autocomplete="new-password"
+                           placeholder="Не менее 8 символов">
+
+                    <button type="submit">Зарегистрироваться</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="hookahs" class="section">
+        <p class="eyebrow">КАТАЛОГ</p>
+        <h2>Наши кальяны</h2>
+        <div id="hookahs-list" class="grid"></div>
+    </section>
+
+    <section id="tobaccos" class="section">
+        <p class="eyebrow">КАТАЛОГ</p>
+        <h2>Выберите табак</h2>
+        <div id="tobaccos-list" class="grid"></div>
+    </section>
+
+    <section id="services" class="section">
+        <p class="eyebrow">ДЛЯ ВАШЕГО УДОБСТВА</p>
+        <h2>Дополнительные услуги</h2>
+        <div id="services-list" class="grid"></div>
+    </section>
+
+    <section id="customers" class="section">
+        <p class="eyebrow">АДМИНИСТРИРОВАНИЕ</p>
+        <h2>Клиенты</h2>
+
+        <form id="customer-form" class="card form-card">
+            <h3>Добавить клиента</h3>
+            <label for="customer-name">Имя клиента</label>
+            <input id="customer-name" required placeholder="Иван Иванов">
+
+            <label for="customer-phone">Телефон</label>
+            <input id="customer-phone" type="tel" required
+                   placeholder="+7 900 000-00-00">
+
+            <button type="submit">Добавить клиента</button>
+        </form>
+
+        <div id="customers-list" class="grid"></div>
+    </section>
+
+    <section id="orders" class="section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">УПРАВЛЕНИЕ</p>
+                <h2 id="orders-title">Заказы</h2>
+            </div>
+            <button id="create-order-button"
+                    onclick="showSection('create-order')">
+                Создать заказ
+            </button>
+        </div>
+        <div id="orders-list" class="grid"></div>
+    </section>
+
+    <section id="create-order" class="section">
+        <p class="eyebrow">ОФОРМЛЕНИЕ</p>
+        <h2>Новый заказ</h2>
+
+        <form id="order-form" class="card order-form">
+            <div id="admin-customer-field">
+                <label for="order-customer">Клиент</label>
+                <select id="order-customer">
+                    <option value="">Загрузка клиентов...</option>
+                </select>
+            </div>
+
+            <label for="order-hookah">Кальян</label>
+            <select id="order-hookah" required>
+                <option value="">Загрузка кальянов...</option>
+            </select>
+
+            <label for="order-tobaccos">Табаки</label>
+            <select id="order-tobaccos" multiple size="5"></select>
+
+            <label for="order-services">Дополнительные услуги</label>
+            <select id="order-services" multiple size="5"></select>
+
+            <h3>Адрес доставки</h3>
+
+            <label for="address-city">Город</label>
+            <input id="address-city" required placeholder="Город">
+
+            <label for="address-street">Улица</label>
+            <input id="address-street" required placeholder="Улица">
+
+            <label for="address-house">Дом</label>
+            <input id="address-house" required placeholder="Номер дома">
+
+            <label for="address-apartment">Квартира</label>
+            <input id="address-apartment" placeholder="Номер квартиры">
+
+            <h3>Период аренды</h3>
+
+            <label for="order-start">Начало аренды</label>
+            <input id="order-start" type="datetime-local" required>
+
+            <label for="order-end">Окончание аренды</label>
+            <input id="order-end" type="datetime-local" required>
+
+            <button type="submit">Оформить заказ</button>
+            <button type="button" class="secondary-button"
+                    onclick="showSection('orders')">
+                Назад
+            </button>
+        </form>
+    </section>
+</main>
+
+<footer>
+    <p>HookahRental</p>
+    <span>Аренда кальянов на дом</span>
+</footer>
+
+</body>
+</html>

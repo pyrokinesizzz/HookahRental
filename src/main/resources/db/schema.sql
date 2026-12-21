@@ -55,3 +55,20 @@ CREATE TABLE IF NOT EXISTS order_additional_services (
 
 CREATE INDEX IF NOT EXISTS idx_orders_customer_id
     ON orders(customer_id);
+
+CREATE TABLE IF NOT EXISTS users (
+                                     id UUID PRIMARY KEY,
+                                     username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL
+    CHECK (role IN ('USER', 'ADMIN')),
+    customer_id UUID UNIQUE REFERENCES customers(id)
+    ON DELETE SET NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CHECK (
+(role = 'ADMIN' AND customer_id IS NULL)
+    OR
+(role = 'USER' AND customer_id IS NOT NULL)
+    )
+    );
