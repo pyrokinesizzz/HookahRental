@@ -1,0 +1,696 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HookahRental — Админ-панель</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #10131b;
+            color: #f1f3f8;
+            min-height: 100vh;
+        }
+
+        header {
+            height: 75px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #191e2a;
+            border-bottom: 1px solid #2b3242;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #c69cff;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-label {
+            color: #b6c0d3;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+
+        .logout-button {
+            background: #343c4d;
+            color: white;
+        }
+
+        main {
+            max-width: 1450px;
+            margin: 35px auto;
+            padding: 0 30px;
+        }
+
+        .page-title {
+            margin-bottom: 8px;
+            font-size: 29px;
+        }
+
+        .page-description {
+            color: #8994a9;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #191e2a;
+            border: 1px solid #2b3242;
+            border-radius: 12px;
+            padding: 23px;
+        }
+
+        .stat-title {
+            color: #929db2;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .orders-panel {
+            background: #191e2a;
+            border: 1px solid #2b3242;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #2b3242;
+        }
+
+        .panel-header h2 {
+            font-size: 19px;
+        }
+
+        .tools {
+            display: flex;
+            gap: 10px;
+        }
+
+        input, select {
+            background: #10131b;
+            border: 1px solid #343c4d;
+            color: white;
+            border-radius: 7px;
+            padding: 10px 12px;
+            outline: none;
+        }
+
+        input {
+            width: 240px;
+        }
+
+        input:focus, select:focus {
+            border-color: #a77be6;
+        }
+
+        .refresh-button {
+            background: #8056bd;
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th, td {
+            padding: 17px 15px;
+            text-align: left;
+            border-bottom: 1px solid #2b3242;
+            font-size: 13px;
+        }
+
+        th {
+            color: #929db2;
+            font-weight: normal;
+            background: #171c27;
+        }
+
+        td {
+            color: #e4e8f0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-NEW {
+            color: #e9c46a;
+            background: #4a3b1e;
+        }
+
+        .status-CONFIRMED {
+            color: #78c9ff;
+            background: #193d55;
+        }
+
+        .status-COMPLETED {
+            color: #80dba1;
+            background: #19432d;
+        }
+
+        .status-CANCELLED {
+            color: #ff9292;
+            background: #4b252a;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .confirm {
+            background: #267c52;
+            color: white;
+        }
+
+        .cancel {
+            background: #a53d49;
+            color: white;
+        }
+
+        .complete {
+            background: #286b9c;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px;
+            color: #929db2;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .message.error {
+            display: block;
+            background: #4b252a;
+            color: #ffaaaa;
+        }
+
+        .message.success {
+            display: block;
+            background: #19432d;
+            color: #9ce8b6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #929db2;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            header {
+                padding: 0 20px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 0 15px;
+            }
+
+            .panel-header {
+                align-items: stretch;
+            }
+
+            .tools {
+                flex-direction: column;
+            }
+
+            input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Hookah<span>Rental</span></div>
+
+    <div class="header-right">
+        <span class="admin-label">Панель администратора</span>
+        <button class="logout-button" onclick="logout()">
+            Выйти
+        </button>
+    </div>
+</header>
+
+<main>
+
+    <h1 class="page-title">Панель управления</h1>
+    <p class="page-description">
+        Управление заказами аренды кальянов
+    </p>
+
+    <div id="message" class="message"></div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-title">Всего заказов</div>
+            <div class="stat-value" id="totalCount">0</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Новые</div>
+            <div class="stat-value" id="newCount">0</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Подтверждённые</div>
+            <div class="stat-value" id="confirmedCount">0</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-title">Завершённые</div>
+            <div class="stat-value" id="completedCount">0</div>
+        </div>
+
+    </section>
+
+    <section class="orders-panel">
+
+        <div class="panel-header">
+
+            <h2>Заказы</h2>
+
+            <div class="tools">
+
+                <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Поиск по заказам..."
+                        oninput="renderOrders()"
+                >
+
+                <select id="statusFilter" onchange="renderOrders()">
+                    <option value="ALL">Все статусы</option>
+                    <option value="NEW">Новые</option>
+                    <option value="CONFIRMED">Подтверждённые</option>
+                    <option value="COMPLETED">Завершённые</option>
+                    <option value="CANCELLED">Отменённые</option>
+                </select>
+
+                <button class="refresh-button" onclick="loadOrders()">
+                    Обновить
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>ID заказа</th>
+                    <th>Клиент</th>
+                    <th>Кальян</th>
+                    <th>Дата начала</th>
+                    <th>Дата окончания</th>
+                    <th>Стоимость</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+
+                <tbody id="ordersTable">
+                <tr>
+                    <td colspan="8" class="loading">
+                        Загрузка заказов...
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    let orders = [];
+
+    const statusNames = {
+        NEW: "Новый",
+        CONFIRMED: "Подтверждён",
+        COMPLETED: "Завершён",
+        CANCELLED: "Отменён"
+    };
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function showMessage(message, type) {
+        const element = document.getElementById("message");
+
+        element.textContent = message;
+        element.className = "message " + type;
+
+        setTimeout(() => {
+            element.className = "message";
+        }, 4000);
+    }
+
+    function getCustomerName(order) {
+        return order.customer?.name || "Не указан";
+    }
+
+    function getHookahName(order) {
+        return order.hookah?.name || "Не указан";
+    }
+
+    function getPrice(order) {
+        const price = order.totalPrice ?? order.total ?? order.calculateTotalPrice;
+
+        if (typeof price === "number") {
+            return price.toFixed(2) + " ₽";
+        }
+
+        return price ?? "—";
+    }
+
+    function getStatus(order) {
+        return order.status || "UNKNOWN";
+    }
+
+    function formatDate(date) {
+        if (!date) return "—";
+
+        return String(date).replace("T", " ");
+    }
+
+    function updateStatistics() {
+        document.getElementById("totalCount").textContent =
+            orders.length;
+
+        document.getElementById("newCount").textContent =
+            orders.filter(o => getStatus(o) === "NEW").length;
+
+        document.getElementById("confirmedCount").textContent =
+            orders.filter(o => getStatus(o) === "CONFIRMED").length;
+
+        document.getElementById("completedCount").textContent =
+            orders.filter(o => getStatus(o) === "COMPLETED").length;
+    }
+
+    function renderOrders() {
+        const table = document.getElementById("ordersTable");
+
+        const search = document.getElementById("searchInput")
+            .value.toLowerCase();
+
+        const selectedStatus = document.getElementById("statusFilter")
+            .value;
+
+        const filtered = orders.filter(order => {
+            const status = getStatus(order);
+
+            const text = [
+                order.id,
+                getCustomerName(order),
+                getHookahName(order)
+            ].join(" ").toLowerCase();
+
+            const matchesSearch = text.includes(search);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        Заказы не найдены
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = filtered.map(order => {
+            const status = getStatus(order);
+
+            let actions = "";
+
+            if (status === "NEW") {
+                actions = `
+                    <button class="confirm"
+                        onclick="changeStatus('${order.id}', 'confirm')">
+                        Подтвердить
+                    </button>
+
+                    <button class="cancel"
+                        onclick="changeStatus('${order.id}', 'cancel')">
+                        Отменить
+                    </button>
+                `;
+            }
+
+            if (status === "CONFIRMED") {
+                actions = `
+                    <button class="complete"
+                        onclick="changeStatus('${order.id}', 'complete')">
+                        Завершить
+                    </button>
+
+                    <button class="cancel"
+                        onclick="changeStatus('${order.id}', 'cancel')">
+                        Отменить
+                    </button>
+                `;
+            }
+
+            const shortId = String(order.id || "").substring(0, 8);
+
+            return `
+                <tr>
+                    <td title="${escapeHtml(order.id)}">
+                        ${escapeHtml(shortId)}
+                    </td>
+
+                    <td>${escapeHtml(getCustomerName(order))}</td>
+
+                    <td>${escapeHtml(getHookahName(order))}</td>
+
+                    <td>${escapeHtml(formatDate(order.startDate))}</td>
+
+                    <td>${escapeHtml(formatDate(order.endDate))}</td>
+
+                    <td>${escapeHtml(getPrice(order))}</td>
+
+                    <td>
+                        <span class="status status-${escapeHtml(status)}">
+                            ${escapeHtml(statusNames[status] || status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            ${actions || "—"}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function loadOrders() {
+        const table = document.getElementById("ordersTable");
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="8" class="loading">
+                    Загрузка заказов...
+                </td>
+            </tr>
+        `;
+
+        try {
+            const response = await fetch("/api/orders", {
+                method: "GET",
+                credentials: "same-origin"
+            });
+
+            if (response.status === 401) {
+                window.location.href = "/";
+                return;
+            }
+
+            if (response.status === 403) {
+                showMessage("Недостаточно прав для просмотра заказов", "error");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Ошибка загрузки заказов: " + response.status);
+            }
+
+            orders = await response.json();
+
+            updateStatistics();
+            renderOrders();
+
+        } catch (error) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty">
+                        Не удалось загрузить заказы
+                    </td>
+                </tr>
+            `;
+
+            showMessage(error.message, "error");
+        }
+    }
+
+    async function changeStatus(orderId, action) {
+        const actionNames = {
+            confirm: "подтвердить",
+            cancel: "отменить",
+            complete: "завершить"
+        };
+
+        if (!confirm("Вы действительно хотите " +
+            actionNames[action] + " заказ?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "/api/orders/" + encodeURIComponent(orderId) + "/" + action,
+                {
+                    method: "PUT",
+                    credentials: "same-origin"
+                }
+            );
+
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+
+                throw new Error(
+                    data.error || "Не удалось изменить статус заказа"
+                );
+            }
+
+            showMessage("Статус заказа успешно изменён", "success");
+
+            await loadOrders();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        }
+    }
+
+    async function logout() {
+        try {
+            await fetch("/api/auth/logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+        } finally {
+            window.location.href = "/";
+        }
+    }
+
+    loadOrders();
+</script>
+
+</body>
+</html>

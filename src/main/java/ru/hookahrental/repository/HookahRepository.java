@@ -1,3 +1,4 @@
+
 package ru.hookahrental.repository;
 
 import ru.hookahrental.domain.Hookah;
@@ -15,6 +16,10 @@ public interface HookahRepository {
     List<Hookah> findAll();
 
     List<Hookah> findAvailable();
+
+    boolean reserve(UUID id);
+
+    void release(UUID id);
 
     void deleteById(UUID id);
 }

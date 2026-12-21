@@ -13,6 +13,17 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public Order save(Order order) {
+        JdbcTransactionManager transactionManager =
+                new JdbcTransactionManager();
+
+        return transactionManager.execute(connection ->
+                save(connection, order)
+        );
+    }
+
+    public Order save(Connection connection, Order order)
+            throws SQLException {
+
         String orderSql = """
                 INSERT INTO orders (
                     id, customer_id, hookah_id, city, street,
@@ -31,48 +42,35 @@ public class JdbcOrderRepository implements OrderRepository {
                     status = EXCLUDED.status
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
-            connection.setAutoCommit(false);
+        try (PreparedStatement statement =
+                     connection.prepareStatement(orderSql)) {
 
-            try {
-                try (PreparedStatement statement =
-                             connection.prepareStatement(orderSql)) {
+            statement.setObject(1, order.getId());
+            statement.setObject(2, order.getCustomer().getId());
+            statement.setObject(3, order.getHookah().getId());
+            statement.setString(4, order.getAddress().getCity());
+            statement.setString(5, order.getAddress().getStreet());
+            statement.setString(6, order.getAddress().getHouse());
+            statement.setString(7, order.getAddress().getApartment());
+            statement.setTimestamp(8,
+                    Timestamp.valueOf(order.getStartDate()));
+            statement.setTimestamp(9,
+                    Timestamp.valueOf(order.getEndDate()));
+            statement.setString(10, order.getStatus().name());
 
-                    statement.setObject(1, order.getId());
-                    statement.setObject(2, order.getCustomer().getId());
-                    statement.setObject(3, order.getHookah().getId());
-                    statement.setString(4, order.getAddress().getCity());
-                    statement.setString(5, order.getAddress().getStreet());
-                    statement.setString(6, order.getAddress().getHouse());
-                    statement.setString(7, order.getAddress().getApartment());
-                    statement.setTimestamp(8,
-                            Timestamp.valueOf(order.getStartDate()));
-                    statement.setTimestamp(9,
-                            Timestamp.valueOf(order.getEndDate()));
-                    statement.setString(10, order.getStatus().name());
-
-                    statement.executeUpdate();
-                }
-
-                deleteOrderRelations(connection, order.getId());
-                saveOrderTobaccos(connection, order);
-                saveOrderServices(connection, order);
-
-                connection.commit();
-                return order;
-
-            } catch (SQLException e) {
-                connection.rollback();
-                throw e;
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Ошибка сохранения заказа", e);
+            statement.executeUpdate();
         }
+
+        deleteOrderRelations(connection, order.getId());
+        saveOrderTobaccos(connection, order);
+        saveOrderServices(connection, order);
+
+        return order;
     }
 
-    private void deleteOrderRelations(Connection connection, UUID orderId)
-            throws SQLException {
+    private void deleteOrderRelations(
+            Connection connection,
+            UUID orderId) throws SQLException {
 
         String tobaccoSql =
                 "DELETE FROM order_tobaccos WHERE order_id = ?";
@@ -82,26 +80,31 @@ public class JdbcOrderRepository implements OrderRepository {
 
         try (PreparedStatement statement =
                      connection.prepareStatement(tobaccoSql)) {
+
             statement.setObject(1, orderId);
             statement.executeUpdate();
         }
 
         try (PreparedStatement statement =
                      connection.prepareStatement(serviceSql)) {
+
             statement.setObject(1, orderId);
             statement.executeUpdate();
         }
     }
 
-    private void saveOrderTobaccos(Connection connection, Order order)
-            throws SQLException {
+    private void saveOrderTobaccos(
+            Connection connection,
+            Order order) throws SQLException {
 
         String sql = """
                 INSERT INTO order_tobaccos (order_id, tobacco_id)
                 VALUES (?, ?)
                 """;
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
             for (Tobacco tobacco : order.getTobaccos()) {
                 statement.setObject(1, order.getId());
                 statement.setObject(2, tobacco.getId());
@@ -112,15 +115,18 @@ public class JdbcOrderRepository implements OrderRepository {
         }
     }
 
-    private void saveOrderServices(Connection connection, Order order)
-            throws SQLException {
+    private void saveOrderServices(
+            Connection connection,
+            Order order) throws SQLException {
 
         String sql = """
                 INSERT INTO order_additional_services (order_id, service_id)
                 VALUES (?, ?)
                 """;
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
             for (AdditionalService service : order.getAdditionalServices()) {
                 statement.setObject(1, order.getId());
                 statement.setObject(2, service.getId());
@@ -145,8 +151,36 @@ public class JdbcOrderRepository implements OrderRepository {
                     return Optional.of(mapOrder(connection, resultSet));
                 }
             }
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка поиска заказа", e);
+        }
+
+        return Optional.empty();
+    }
+
+    // Поиск заказа с блокировкой строки до завершения транзакции.
+    public Optional<Order> findByIdForUpdate(
+            Connection connection,
+            UUID id) throws SQLException {
+
+        String sql = """
+                SELECT *
+                FROM orders
+                WHERE id = ?
+                FOR UPDATE
+                """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setObject(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapOrder(connection, resultSet));
+                }
+            }
         }
 
         return Optional.empty();
@@ -164,6 +198,7 @@ public class JdbcOrderRepository implements OrderRepository {
             while (resultSet.next()) {
                 orders.add(mapOrder(connection, resultSet));
             }
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка получения заказов", e);
         }
@@ -186,8 +221,10 @@ public class JdbcOrderRepository implements OrderRepository {
                     orders.add(mapOrder(connection, resultSet));
                 }
             }
+
         } catch (SQLException e) {
-            throw new RuntimeException("Ошибка поиска заказов клиента", e);
+            throw new RuntimeException(
+                    "Ошибка поиска заказов клиента", e);
         }
 
         return orders;
@@ -202,13 +239,15 @@ public class JdbcOrderRepository implements OrderRepository {
 
             statement.setObject(1, id);
             statement.executeUpdate();
+
         } catch (SQLException e) {
             throw new RuntimeException("Ошибка удаления заказа", e);
         }
     }
 
-    private Order mapOrder(Connection connection, ResultSet resultSet)
-            throws SQLException {
+    private Order mapOrder(
+            Connection connection,
+            ResultSet resultSet) throws SQLException {
 
         UUID orderId = resultSet.getObject("id", UUID.class);
         UUID customerId = resultSet.getObject("customer_id", UUID.class);
@@ -216,7 +255,10 @@ public class JdbcOrderRepository implements OrderRepository {
 
         Customer customer = findCustomer(connection, customerId);
         Hookah hookah = findHookah(connection, hookahId);
-        List<Tobacco> tobaccos = findOrderTobaccos(connection, orderId);
+
+        List<Tobacco> tobaccos =
+                findOrderTobaccos(connection, orderId);
+
         List<AdditionalService> services =
                 findOrderServices(connection, orderId);
 
@@ -240,12 +282,15 @@ public class JdbcOrderRepository implements OrderRepository {
         );
     }
 
-    private Customer findCustomer(Connection connection, UUID id)
-            throws SQLException {
+    private Customer findCustomer(
+            Connection connection,
+            UUID id) throws SQLException {
 
         String sql = "SELECT * FROM customers WHERE id = ?";
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
             statement.setObject(1, id);
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -262,12 +307,15 @@ public class JdbcOrderRepository implements OrderRepository {
         }
     }
 
-    private Hookah findHookah(Connection connection, UUID id)
-            throws SQLException {
+    private Hookah findHookah(
+            Connection connection,
+            UUID id) throws SQLException {
 
         String sql = "SELECT * FROM hookahs WHERE id = ?";
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
             statement.setObject(1, id);
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -287,7 +335,8 @@ public class JdbcOrderRepository implements OrderRepository {
     }
 
     private List<Tobacco> findOrderTobaccos(
-            Connection connection, UUID orderId) throws SQLException {
+            Connection connection,
+            UUID orderId) throws SQLException {
 
         String sql = """
                 SELECT t.*
@@ -298,7 +347,9 @@ public class JdbcOrderRepository implements OrderRepository {
 
         List<Tobacco> tobaccos = new ArrayList<>();
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
             statement.setObject(1, orderId);
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -318,7 +369,8 @@ public class JdbcOrderRepository implements OrderRepository {
     }
 
     private List<AdditionalService> findOrderServices(
-            Connection connection, UUID orderId) throws SQLException {
+            Connection connection,
+            UUID orderId) throws SQLException {
 
         String sql = """
                 SELECT s.*
@@ -329,7 +381,9 @@ public class JdbcOrderRepository implements OrderRepository {
 
         List<AdditionalService> services = new ArrayList<>();
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
             statement.setObject(1, orderId);
 
             try (ResultSet resultSet = statement.executeQuery()) {

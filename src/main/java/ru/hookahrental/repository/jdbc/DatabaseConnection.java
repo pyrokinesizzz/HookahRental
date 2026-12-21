@@ -1,4 +1,3 @@
-
 package ru.hookahrental.repository.jdbc;
 
 import java.sql.Connection;

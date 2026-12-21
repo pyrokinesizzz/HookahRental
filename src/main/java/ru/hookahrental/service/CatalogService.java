@@ -3,6 +3,7 @@ package ru.hookahrental.service;
 import ru.hookahrental.domain.AdditionalService;
 import ru.hookahrental.domain.Hookah;
 import ru.hookahrental.domain.Tobacco;
+import ru.hookahrental.exception.ResourceNotFoundException;
 import ru.hookahrental.repository.AdditionalServiceRepository;
 import ru.hookahrental.repository.HookahRepository;
 import ru.hookahrental.repository.TobaccoRepository;
@@ -22,9 +23,12 @@ public class CatalogService {
             TobaccoRepository tobaccoRepository,
             AdditionalServiceRepository additionalServiceRepository) {
 
-        if (hookahRepository == null || tobaccoRepository == null
+        if (hookahRepository == null
+                || tobaccoRepository == null
                 || additionalServiceRepository == null) {
-            throw new IllegalArgumentException("Репозитории не могут быть null");
+
+            throw new IllegalArgumentException(
+                    "Репозитории не могут быть null");
         }
 
         this.hookahRepository = hookahRepository;
@@ -32,19 +36,30 @@ public class CatalogService {
         this.additionalServiceRepository = additionalServiceRepository;
     }
 
-    public Hookah addHookah(String name, String description, BigDecimal price) {
+    public Hookah addHookah(
+            String name,
+            String description,
+            BigDecimal price) {
+
         Hookah hookah = new Hookah(name, description, price);
         return hookahRepository.save(hookah);
     }
 
-    public Tobacco addTobacco(String brand, String flavor,
-                              int weight, BigDecimal price) {
+    public Tobacco addTobacco(
+            String brand,
+            String flavor,
+            int weight,
+            BigDecimal price) {
+
         Tobacco tobacco = new Tobacco(brand, flavor, weight, price);
         return tobaccoRepository.save(tobacco);
     }
 
     public AdditionalService addAdditionalService(
-            String name, String description, BigDecimal price) {
+            String name,
+            String description,
+            BigDecimal price) {
+
         AdditionalService service =
                 new AdditionalService(name, description, price);
 
@@ -70,18 +85,21 @@ public class CatalogService {
     public Hookah findHookahById(UUID id) {
         return hookahRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Кальян не найден"));
+                        new ResourceNotFoundException(
+                                "Кальян не найден"));
     }
 
     public Tobacco findTobaccoById(UUID id) {
         return tobaccoRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Табак не найден"));
+                        new ResourceNotFoundException(
+                                "Табак не найден"));
     }
 
     public AdditionalService findAdditionalServiceById(UUID id) {
         return additionalServiceRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Услуга не найдена"));
+                        new ResourceNotFoundException(
+                                "Услуга не найдена"));
     }
 }

@@ -1,6 +1,7 @@
 package ru.hookahrental.service;
 
 import ru.hookahrental.domain.Customer;
+import ru.hookahrental.exception.ResourceNotFoundException;
 import ru.hookahrental.repository.CustomerRepository;
 
 import java.util.List;
@@ -12,8 +13,10 @@ public class CustomerService {
 
     public CustomerService(CustomerRepository customerRepository) {
         if (customerRepository == null) {
-            throw new IllegalArgumentException("Репозиторий не может быть null");
+            throw new IllegalArgumentException(
+                    "Репозиторий не может быть null");
         }
+
         this.customerRepository = customerRepository;
     }
 
@@ -25,7 +28,8 @@ public class CustomerService {
     public Customer findCustomerById(UUID id) {
         return customerRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Клиент не найден"));
+                        new ResourceNotFoundException(
+                                "Клиент не найден"));
     }
 
     public List<Customer> getAllCustomers() {
