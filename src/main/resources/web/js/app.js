@@ -378,10 +378,12 @@ function createCard(section, item) {
         }
     }
 
-    if (item.price != null) {
+    const itemPrice = item.rentalPrice ?? item.price;
+
+    if (itemPrice != null) {
         const price = document.createElement("div");
         price.className = "price";
-        price.textContent = item.price + " ₽";
+        price.textContent = itemPrice + " ₽";
         card.appendChild(price);
     }
 
@@ -513,7 +515,7 @@ async function loadOrderFormData() {
         fillSelect(
             "order-hookah",
             hookahs,
-            item => item.name + " — " + item.price + " ₽"
+            item => item.name + " — " + item.rentalPrice + " ₽"
         );
 
         fillSelect(
@@ -648,7 +650,6 @@ document.getElementById("order-form")
         }
     });
 
-// Начальная загрузка сайта.
 
 document.addEventListener("DOMContentLoaded", async () => {
     await loadCurrentUser();
